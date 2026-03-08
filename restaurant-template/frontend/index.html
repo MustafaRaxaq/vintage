@@ -1,0 +1,1335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Spice Garden — Fine Dining</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --gold: #c9a84c;
+      --gold-light: #e8c97a;
+      --gold-dark: #8a6820;
+      --black: #0a0a0a;
+      --dark: #111111;
+      --dark2: #1a1a1a;
+      --dark3: #222222;
+      --white: #f5f0e8;
+      --gray: #888;
+      --font-display: 'Cormorant Garamond', serif;
+      --font-body: 'Montserrat', sans-serif;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--black);
+      color: var(--white);
+      font-family: var(--font-body);
+      font-weight: 300;
+      overflow-x: hidden;
+    }
+
+    /* ── LOADER ── */
+    #loader {
+      position: fixed; inset: 0;
+      background: var(--black);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 9999;
+      transition: opacity 0.6s ease;
+    }
+    #loader.hidden { opacity: 0; pointer-events: none; }
+    .loader-text {
+      font-family: var(--font-display);
+      font-size: 2rem;
+      color: var(--gold);
+      letter-spacing: 0.3em;
+      animation: pulse 1.5s ease-in-out infinite;
+    }
+    @keyframes pulse { 0%,100%{opacity:0.3} 50%{opacity:1} }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; width: 100%; z-index: 1000;
+      padding: 1.2rem 3rem;
+      display: flex; align-items: center; justify-content: space-between;
+      background: linear-gradient(to bottom, rgba(0,0,0,0.95), transparent);
+      transition: background 0.3s;
+    }
+    nav.scrolled { background: rgba(10,10,10,0.97); border-bottom: 1px solid rgba(201,168,76,0.15); }
+    .nav-logo {
+      font-family: var(--font-display);
+      font-size: 1.6rem;
+      color: var(--gold);
+      letter-spacing: 0.1em;
+      cursor: pointer;
+    }
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a {
+      color: var(--white);
+      text-decoration: none;
+      font-size: 0.75rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      opacity: 0.8;
+      transition: all 0.3s;
+    }
+    .nav-links a:hover { opacity: 1; color: var(--gold); }
+    .nav-cta {
+      background: transparent;
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      padding: 0.6rem 1.4rem;
+      font-family: var(--font-body);
+      font-size: 0.7rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    .nav-cta:hover { background: var(--gold); color: var(--black); }
+    .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; }
+    .hamburger span { width: 24px; height: 1px; background: var(--white); transition: all 0.3s; }
+
+    /* ── HERO ── */
+    #hero {
+      height: 100vh; min-height: 600px;
+      display: flex; align-items: center; justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-bg {
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse at 60% 40%, rgba(201,168,76,0.08) 0%, transparent 60%),
+                  radial-gradient(ellipse at 20% 80%, rgba(201,168,76,0.05) 0%, transparent 50%);
+    }
+    .hero-lines {
+      position: absolute; inset: 0;
+      background-image: 
+        linear-gradient(rgba(201,168,76,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(201,168,76,0.04) 1px, transparent 1px);
+      background-size: 60px 60px;
+    }
+    .hero-content {
+      text-align: center;
+      position: relative; z-index: 2;
+      animation: fadeUp 1.2s ease forwards;
+      padding: 0 2rem;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(40px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .hero-badge {
+      display: inline-block;
+      font-size: 0.65rem;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: var(--gold);
+      border: 1px solid rgba(201,168,76,0.3);
+      padding: 0.4rem 1.2rem;
+      margin-bottom: 2rem;
+    }
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: clamp(3.5rem, 8vw, 7rem);
+      font-weight: 300;
+      line-height: 0.95;
+      color: var(--white);
+      margin-bottom: 1.5rem;
+    }
+    .hero-title span { color: var(--gold); font-style: italic; }
+    .hero-subtitle {
+      font-size: 0.8rem;
+      letter-spacing: 0.1em;
+      color: var(--gray);
+      max-width: 400px;
+      margin: 0 auto 3rem;
+      line-height: 1.8;
+    }
+    .hero-buttons { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+    .btn-primary {
+      background: var(--gold);
+      color: var(--black);
+      border: none;
+      padding: 1rem 2.5rem;
+      font-family: var(--font-body);
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-weight: 500;
+    }
+    .btn-primary:hover { background: var(--gold-light); transform: translateY(-2px); }
+    .btn-outline {
+      background: transparent;
+      color: var(--white);
+      border: 1px solid rgba(255,255,255,0.3);
+      padding: 1rem 2.5rem;
+      font-family: var(--font-body);
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    .btn-outline:hover { border-color: var(--gold); color: var(--gold); }
+    .hero-scroll {
+      position: absolute; bottom: 2rem; left: 50%; transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+      color: var(--gray); font-size: 0.6rem; letter-spacing: 0.2em; text-transform: uppercase;
+      animation: bounce 2s ease infinite;
+    }
+    @keyframes bounce { 0%,100%{transform:translateX(-50%) translateY(0)} 50%{transform:translateX(-50%) translateY(8px)} }
+    .scroll-line { width: 1px; height: 40px; background: linear-gradient(to bottom, var(--gold), transparent); }
+
+    /* ── SECTIONS ── */
+    section { padding: 7rem 3rem; }
+    .section-label {
+      font-size: 0.6rem; letter-spacing: 0.4em; text-transform: uppercase;
+      color: var(--gold); margin-bottom: 1rem;
+    }
+    .section-title {
+      font-family: var(--font-display);
+      font-size: clamp(2.2rem, 4vw, 3.5rem);
+      font-weight: 300;
+      line-height: 1.1;
+      margin-bottom: 1.5rem;
+    }
+    .section-title em { color: var(--gold); font-style: italic; }
+    .gold-line {
+      width: 60px; height: 1px;
+      background: var(--gold);
+      margin: 1.5rem 0;
+    }
+    .gold-line.center { margin: 1.5rem auto; }
+    .max-w { max-width: 1200px; margin: 0 auto; }
+
+    /* ── ABOUT ── */
+    #about { background: var(--dark); }
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5rem;
+      align-items: center;
+    }
+    .about-visual {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      aspect-ratio: 1;
+    }
+    .about-card {
+      background: var(--dark2);
+      border: 1px solid rgba(201,168,76,0.1);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 2rem;
+      transition: all 0.3s;
+    }
+    .about-card:hover { border-color: var(--gold); transform: translateY(-4px); }
+    .about-card:first-child { grid-row: span 2; }
+    .about-card .emoji { font-size: 2.5rem; margin-bottom: 1rem; }
+    .about-card .stat {
+      font-family: var(--font-display);
+      font-size: 2.5rem; color: var(--gold);
+    }
+    .about-card .stat-label { font-size: 0.65rem; letter-spacing: 0.15em; color: var(--gray); text-transform: uppercase; }
+    .about-text p { color: var(--gray); line-height: 1.9; font-size: 0.85rem; margin-bottom: 1.5rem; }
+    .features-list { list-style: none; display: flex; flex-direction: column; gap: 0.8rem; margin-top: 2rem; }
+    .features-list li {
+      display: flex; align-items: center; gap: 1rem;
+      font-size: 0.8rem; color: var(--gray);
+    }
+    .features-list li::before {
+      content: ''; width: 20px; height: 1px;
+      background: var(--gold); flex-shrink: 0;
+    }
+
+    /* ── MENU ── */
+    #menu { background: var(--black); }
+    .menu-header { text-align: center; margin-bottom: 4rem; }
+    .menu-tabs {
+      display: flex; gap: 0; justify-content: center;
+      margin-bottom: 3rem;
+      border: 1px solid rgba(201,168,76,0.2);
+      display: inline-flex;
+      position: relative; left: 50%; transform: translateX(-50%);
+    }
+    .menu-tab {
+      padding: 0.8rem 1.8rem;
+      background: transparent;
+      border: none;
+      color: var(--gray);
+      font-family: var(--font-body);
+      font-size: 0.65rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.3s;
+      border-right: 1px solid rgba(201,168,76,0.2);
+    }
+    .menu-tab:last-child { border-right: none; }
+    .menu-tab.active { background: var(--gold); color: var(--black); font-weight: 500; }
+    .menu-tab:hover:not(.active) { color: var(--white); }
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 1.5rem;
+    }
+    .menu-item {
+      background: var(--dark);
+      border: 1px solid rgba(255,255,255,0.05);
+      padding: 1.5rem;
+      display: flex; gap: 1.2rem;
+      align-items: flex-start;
+      transition: all 0.3s;
+      cursor: pointer;
+      position: relative;
+    }
+    .menu-item:hover { border-color: rgba(201,168,76,0.3); transform: translateY(-3px); }
+    .menu-item-emoji {
+      font-size: 2.2rem;
+      width: 55px; height: 55px;
+      background: var(--dark2);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      border-radius: 2px;
+    }
+    .menu-item-info { flex: 1; }
+    .menu-item-name {
+      font-family: var(--font-display);
+      font-size: 1.15rem;
+      margin-bottom: 0.3rem;
+    }
+    .menu-item-desc { font-size: 0.72rem; color: var(--gray); line-height: 1.6; margin-bottom: 0.8rem; }
+    .menu-item-footer { display: flex; align-items: center; justify-content: space-between; }
+    .menu-item-price { font-family: var(--font-display); font-size: 1.2rem; color: var(--gold); }
+    .popular-badge {
+      font-size: 0.55rem; letter-spacing: 0.1em; text-transform: uppercase;
+      background: rgba(201,168,76,0.15); color: var(--gold);
+      padding: 0.2rem 0.6rem; border: 1px solid rgba(201,168,76,0.3);
+    }
+    .add-btn {
+      background: transparent; border: 1px solid rgba(201,168,76,0.3);
+      color: var(--gold); width: 28px; height: 28px;
+      font-size: 1.1rem; cursor: pointer; transition: all 0.3s;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .add-btn:hover { background: var(--gold); color: var(--black); }
+    .menu-category-hidden { display: none; }
+
+    /* ── GALLERY ── */
+    #gallery { background: var(--dark); }
+    .gallery-header { text-align: center; margin-bottom: 4rem; }
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(2, 220px);
+      gap: 0.8rem;
+    }
+    .gallery-item {
+      background: var(--dark2);
+      border: 1px solid rgba(201,168,76,0.08);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 1rem;
+      font-size: 3.5rem;
+      cursor: pointer;
+      transition: all 0.4s;
+      overflow: hidden;
+      position: relative;
+    }
+    .gallery-item:first-child { grid-row: span 2; font-size: 5rem; }
+    .gallery-item:hover { border-color: var(--gold); }
+    .gallery-item:hover .gallery-caption { opacity: 1; transform: translateY(0); }
+    .gallery-caption {
+      font-size: 0.65rem; letter-spacing: 0.1em; color: var(--gold);
+      text-transform: uppercase;
+      opacity: 0; transform: translateY(10px);
+      transition: all 0.3s;
+    }
+
+    /* ── RESERVATION ── */
+    #reservation { background: var(--black); }
+    .reservation-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5rem;
+      align-items: start;
+    }
+    .reservation-info h3 {
+      font-family: var(--font-display);
+      font-size: 1.5rem; font-weight: 300; margin-bottom: 1rem;
+    }
+    .reservation-info p { font-size: 0.8rem; color: var(--gray); line-height: 1.8; margin-bottom: 2rem; }
+    .info-list { list-style: none; display: flex; flex-direction: column; gap: 1rem; }
+    .info-list li { display: flex; gap: 1rem; align-items: flex-start; }
+    .info-icon { color: var(--gold); font-size: 1rem; margin-top: 2px; }
+    .info-text { font-size: 0.78rem; color: var(--gray); line-height: 1.6; }
+    .info-text strong { color: var(--white); display: block; margin-bottom: 0.2rem; font-weight: 400; }
+    .form-group { margin-bottom: 1.2rem; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    label {
+      display: block;
+      font-size: 0.6rem; letter-spacing: 0.15em; text-transform: uppercase;
+      color: var(--gray); margin-bottom: 0.5rem;
+    }
+    input, select, textarea {
+      width: 100%;
+      background: var(--dark);
+      border: 1px solid rgba(255,255,255,0.08);
+      color: var(--white);
+      padding: 0.9rem 1rem;
+      font-family: var(--font-body);
+      font-size: 0.8rem;
+      font-weight: 300;
+      transition: border-color 0.3s;
+      outline: none;
+      -webkit-appearance: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--gold); }
+    select option { background: var(--dark2); }
+    textarea { resize: vertical; min-height: 100px; }
+    .form-message {
+      padding: 1rem; margin-top: 1rem;
+      font-size: 0.78rem; text-align: center;
+      display: none;
+    }
+    .form-message.success { background: rgba(201,168,76,0.1); border: 1px solid var(--gold); color: var(--gold); }
+    .form-message.error { background: rgba(255,80,80,0.1); border: 1px solid #ff5050; color: #ff8080; }
+
+    /* ── REVIEWS ── */
+    #reviews { background: var(--dark); }
+    .reviews-header { text-align: center; margin-bottom: 4rem; }
+    .reviews-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 3rem;
+    }
+    .review-card {
+      background: var(--dark2);
+      border: 1px solid rgba(201,168,76,0.08);
+      padding: 2rem;
+      transition: all 0.3s;
+    }
+    .review-card:hover { border-color: rgba(201,168,76,0.25); }
+    .review-stars { color: var(--gold); font-size: 0.9rem; margin-bottom: 1rem; }
+    .review-text { font-size: 0.82rem; color: var(--gray); line-height: 1.8; margin-bottom: 1.5rem; font-style: italic; }
+    .review-author {
+      display: flex; align-items: center; gap: 1rem;
+    }
+    .review-avatar {
+      width: 36px; height: 36px;
+      background: var(--dark3);
+      border: 1px solid rgba(201,168,76,0.2);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.7rem; color: var(--gold);
+      font-family: var(--font-display);
+    }
+    .review-name { font-size: 0.78rem; }
+    .review-date { font-size: 0.65rem; color: var(--gray); }
+    .add-review-form {
+      background: var(--dark2);
+      border: 1px solid rgba(201,168,76,0.1);
+      padding: 2.5rem;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+    .add-review-form h3 {
+      font-family: var(--font-display);
+      font-size: 1.5rem; font-weight: 300;
+      text-align: center; margin-bottom: 0.5rem;
+    }
+    .star-input { display: flex; gap: 0.3rem; margin-bottom: 0.5rem; }
+    .star-btn {
+      background: none; border: none; font-size: 1.5rem;
+      cursor: pointer; color: var(--dark3); transition: color 0.2s;
+    }
+    .star-btn.active { color: var(--gold); }
+
+    /* ── CART ── */
+    #cart-widget {
+      position: fixed; bottom: 2rem; right: 2rem;
+      z-index: 500;
+    }
+    .cart-toggle {
+      width: 56px; height: 56px;
+      background: var(--gold); border: none;
+      color: var(--black); font-size: 1.4rem;
+      cursor: pointer; border-radius: 50%;
+      position: relative;
+      box-shadow: 0 4px 20px rgba(201,168,76,0.4);
+      transition: transform 0.3s;
+    }
+    .cart-toggle:hover { transform: scale(1.1); }
+    .cart-count {
+      position: absolute; top: -4px; right: -4px;
+      background: var(--black); color: var(--gold);
+      width: 20px; height: 20px; border-radius: 50%;
+      font-size: 0.65rem; display: flex;
+      align-items: center; justify-content: center;
+      border: 1px solid var(--gold);
+      font-family: var(--font-body); font-weight: 500;
+    }
+    .cart-panel {
+      position: absolute; bottom: 70px; right: 0;
+      width: 320px;
+      background: var(--dark);
+      border: 1px solid rgba(201,168,76,0.2);
+      padding: 1.5rem;
+      display: none;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+    }
+    .cart-panel.open { display: block; }
+    .cart-panel h3 {
+      font-family: var(--font-display);
+      font-size: 1.2rem; font-weight: 300;
+      margin-bottom: 1rem; color: var(--gold);
+    }
+    .cart-items { max-height: 250px; overflow-y: auto; margin-bottom: 1rem; }
+    .cart-item {
+      display: flex; justify-content: space-between;
+      align-items: center; padding: 0.7rem 0;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      font-size: 0.78rem;
+    }
+    .cart-item-name { flex: 1; }
+    .cart-item-price { color: var(--gold); margin-left: 1rem; }
+    .cart-item-remove {
+      background: none; border: none; color: var(--gray);
+      cursor: pointer; font-size: 1rem; margin-left: 0.5rem;
+      transition: color 0.2s;
+    }
+    .cart-item-remove:hover { color: #ff5050; }
+    .cart-total {
+      font-family: var(--font-display);
+      font-size: 1.1rem;
+      text-align: right; color: var(--gold);
+      padding: 0.5rem 0; border-top: 1px solid rgba(201,168,76,0.2);
+      margin-bottom: 1rem;
+    }
+    .cart-empty { text-align: center; color: var(--gray); font-size: 0.78rem; padding: 1rem 0; }
+
+    /* ── ORDER FORM ── */
+    #order-modal {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.9);
+      z-index: 2000;
+      display: none;
+      align-items: center; justify-content: center;
+      padding: 2rem;
+    }
+    #order-modal.open { display: flex; }
+    .modal-box {
+      background: var(--dark);
+      border: 1px solid rgba(201,168,76,0.2);
+      padding: 2.5rem;
+      width: 100%; max-width: 500px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .modal-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 1.5rem;
+    }
+    .modal-header h2 {
+      font-family: var(--font-display);
+      font-size: 1.6rem; font-weight: 300; color: var(--gold);
+    }
+    .modal-close {
+      background: none; border: none; color: var(--gray);
+      font-size: 1.5rem; cursor: pointer; transition: color 0.2s;
+    }
+    .modal-close:hover { color: var(--white); }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--dark);
+      border-top: 1px solid rgba(201,168,76,0.1);
+      padding: 4rem 3rem 2rem;
+    }
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 3rem;
+      max-width: 1200px;
+      margin: 0 auto 3rem;
+    }
+    .footer-brand .logo {
+      font-family: var(--font-display);
+      font-size: 1.8rem; color: var(--gold);
+      margin-bottom: 1rem;
+    }
+    .footer-brand p { font-size: 0.78rem; color: var(--gray); line-height: 1.8; }
+    .footer-col h4 {
+      font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase;
+      color: var(--gold); margin-bottom: 1.2rem;
+    }
+    .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 0.7rem; }
+    .footer-col ul li a {
+      color: var(--gray); text-decoration: none; font-size: 0.78rem;
+      transition: color 0.3s;
+    }
+    .footer-col ul li a:hover { color: var(--white); }
+    .footer-col p { font-size: 0.78rem; color: var(--gray); line-height: 1.8; }
+    .social-links { display: flex; gap: 1rem; margin-top: 1rem; }
+    .social-link {
+      width: 36px; height: 36px;
+      border: 1px solid rgba(201,168,76,0.3);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--gray); text-decoration: none; font-size: 0.9rem;
+      transition: all 0.3s;
+    }
+    .social-link:hover { border-color: var(--gold); color: var(--gold); }
+    .footer-bottom {
+      text-align: center; padding-top: 2rem;
+      border-top: 1px solid rgba(255,255,255,0.04);
+      font-size: 0.7rem; color: var(--gray);
+      max-width: 1200px; margin: 0 auto;
+    }
+
+    /* ── TOAST ── */
+    .toast {
+      position: fixed; bottom: 6rem; right: 2rem;
+      background: var(--dark2);
+      border: 1px solid var(--gold);
+      color: var(--white); padding: 0.9rem 1.5rem;
+      font-size: 0.78rem;
+      transform: translateY(100px); opacity: 0;
+      transition: all 0.4s;
+      z-index: 3000;
+      pointer-events: none;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+
+    /* ── ADMIN PANEL ── */
+    #admin-btn {
+      position: fixed; bottom: 2rem; left: 2rem;
+      background: var(--dark2); border: 1px solid rgba(201,168,76,0.3);
+      color: var(--gold); padding: 0.6rem 1rem;
+      font-size: 0.65rem; letter-spacing: 0.1em; text-transform: uppercase;
+      cursor: pointer; z-index: 500; transition: all 0.3s;
+    }
+    #admin-btn:hover { background: var(--gold); color: var(--black); }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 900px) {
+      nav { padding: 1rem 1.5rem; }
+      .nav-links, .nav-cta { display: none; }
+      .hamburger { display: flex; }
+      section { padding: 5rem 1.5rem; }
+      .about-grid, .reservation-grid { grid-template-columns: 1fr; gap: 3rem; }
+      .gallery-grid { grid-template-columns: repeat(2, 1fr); }
+      .gallery-item:first-child { grid-row: span 1; font-size: 3.5rem; }
+      .footer-grid { grid-template-columns: 1fr 1fr; gap: 2rem; }
+      .form-row { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      .menu-tabs { flex-wrap: wrap; }
+      .gallery-grid { grid-template-columns: 1fr; }
+      .footer-grid { grid-template-columns: 1fr; }
+      .cart-panel { width: 290px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- LOADER -->
+<div id="loader"><div class="loader-text">Loading...</div></div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <div class="nav-logo" id="nav-logo">
+  <img src="assets/—Pngtree—restaurant logo vector_7932128.png" alt="Logo" style="height:40px; vertical-align:middle; margin-right:8px;"/>
+  <span id="nav-title">Vintage Spice</span>
+</div>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#menu">Menu</a></li>
+    <li><a href="#gallery">Gallery</a></li>
+    <li><a href="#reservation">Reservations</a></li>
+    <li><a href="#reviews">Reviews</a></li>
+  </ul>
+  <button class="nav-cta" onclick="scrollToSection('reservation')">Book a Table</button>
+  <div class="hamburger" onclick="toggleMobileNav()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-lines"></div>
+  <div class="hero-content">
+    <div class="hero-badge">Est. 2024 — Premium Dining</div>
+    <h1 class="hero-title" id="hero-title">Spice<br/><span>Garden</span></h1>
+    <p class="hero-subtitle" id="hero-tagline">Authentic Flavors, Unforgettable Moments</p>
+    <div class="hero-buttons">
+      <button class="btn-primary" onclick="scrollToSection('menu')">Explore Menu</button>
+      <button class="btn-outline" onclick="scrollToSection('reservation')">Reserve a Table</button>
+    </div>
+  </div>
+  <div class="hero-scroll">
+    <div class="scroll-line"></div>
+    <span>Scroll</span>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="max-w">
+    <div class="about-grid">
+      <div class="about-visual">
+        <div class="about-card">
+          <div class="emoji">🌟</div>
+          <div class="stat">5★</div>
+          <div class="stat-label">Rating</div>
+        </div>
+        <div class="about-card">
+          <div class="emoji">🍽️</div>
+          <div class="stat">50+</div>
+          <div class="stat-label">Menu Items</div>
+        </div>
+        <div class="about-card">
+          <div class="emoji">👨‍🍳</div>
+          <div class="stat">10+</div>
+          <div class="stat-label">Chefs</div>
+        </div>
+      </div>
+      <div class="about-text">
+        <div class="section-label">Our Story</div>
+        <h2 class="section-title">A Passion for<br/><em>Authentic Flavors</em></h2>
+        <div class="gold-line"></div>
+        <p id="about-desc">A premium dining experience with the finest Pakistani & Continental cuisine crafted from fresh, locally sourced ingredients.</p>
+        <p>Every dish tells a story — from our slow-cooked karahis to our perfectly grilled Continental selections, we bring together the best of both worlds.</p>
+        <ul class="features-list">
+          <li>Fresh, locally sourced ingredients daily</li>
+          <li>Authentic traditional recipes with modern techniques</li>
+          <li>Private dining and event spaces available</li>
+          <li>Home delivery within 10km</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MENU -->
+<section id="menu">
+  <div class="max-w">
+    <div class="menu-header">
+      <div class="section-label">Our Offerings</div>
+      <h2 class="section-title">The <em>Menu</em></h2>
+      <div class="gold-line center"></div>
+    </div>
+    <div class="menu-tabs" id="menu-tabs"></div>
+    <div id="menu-grid" class="menu-grid"></div>
+  </div>
+</section>
+
+<!-- GALLERY -->
+<section id="gallery">
+  <div class="max-w">
+    <div class="gallery-header">
+      <div class="section-label">Visual Journey</div>
+      <h2 class="section-title">A Feast for<br/><em>the Eyes</em></h2>
+      <div class="gold-line center"></div>
+    </div>
+    <div class="gallery-grid" id="gallery-grid"></div>
+  </div>
+</section>
+
+<!-- RESERVATION -->
+<section id="reservation">
+  <div class="max-w">
+    <div class="reservation-grid">
+      <div class="reservation-info">
+        <div class="section-label">Visit Us</div>
+        <h2 class="section-title">Make a<br/><em>Reservation</em></h2>
+        <div class="gold-line"></div>
+        <p>Reserve your table for an unforgettable dining experience. We recommend booking in advance for weekends and special occasions.</p>
+        <ul class="info-list">
+          <li>
+            <span class="info-icon">📍</span>
+            <div class="info-text">
+              <strong>Location</strong>
+              <span id="info-address">123 Main Boulevard, DHA Phase 5, Lahore</span>
+            </div>
+          </li>
+          <li>
+            <span class="info-icon">📞</span>
+            <div class="info-text">
+              <strong>Phone</strong>
+              <span id="info-phone">+92 300 1234567</span>
+            </div>
+          </li>
+          <li>
+            <span class="info-icon">🕐</span>
+            <div class="info-text">
+              <strong>Hours</strong>
+              <span id="info-hours">Mon–Thu: 12pm–11pm | Fri–Sun: 12pm–12am</span>
+            </div>
+          </li>
+          <li>
+            <span class="info-icon">📧</span>
+            <div class="info-text">
+              <strong>Email</strong>
+              <span id="info-email">info@spicegarden.pk</span>
+            </div>
+          </li>
+        </ul>
+      </div>
+      <div>
+        <form id="reservation-form" onsubmit="submitReservation(event)">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Full Name</label>
+              <input type="text" id="res-name" placeholder="Your name" required/>
+            </div>
+            <div class="form-group">
+              <label>Phone</label>
+              <input type="tel" id="res-phone" placeholder="+92 300 0000000" required/>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Date</label>
+              <input type="date" id="res-date" required/>
+            </div>
+            <div class="form-group">
+              <label>Time</label>
+              <input type="time" id="res-time" required/>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Guests</label>
+              <select id="res-guests">
+                <option value="1">1 Person</option>
+                <option value="2" selected>2 People</option>
+                <option value="3">3 People</option>
+                <option value="4">4 People</option>
+                <option value="5">5 People</option>
+                <option value="6">6 People</option>
+                <option value="7">7+ People</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Occasion</label>
+              <select id="res-occasion">
+                <option value="">None</option>
+                <option value="birthday">Birthday</option>
+                <option value="anniversary">Anniversary</option>
+                <option value="business">Business Dinner</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Special Requests</label>
+            <textarea id="res-notes" placeholder="Any dietary requirements or special arrangements..."></textarea>
+          </div>
+          <button type="submit" class="btn-primary" style="width:100%">Confirm Reservation</button>
+          <div class="form-message" id="res-msg"></div>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- REVIEWS -->
+<section id="reviews">
+  <div class="max-w">
+    <div class="reviews-header">
+      <div class="section-label">Guest Experiences</div>
+      <h2 class="section-title">What They <em>Say</em></h2>
+      <div class="gold-line center"></div>
+    </div>
+    <div class="reviews-grid" id="reviews-grid"></div>
+    <div class="add-review-form">
+      <h3>Share Your Experience</h3>
+      <div class="gold-line center"></div>
+      <div class="form-group" style="text-align:center">
+        <label>Your Rating</label>
+        <div class="star-input" id="star-input" style="justify-content:center">
+          <button type="button" class="star-btn" data-val="1">★</button>
+          <button type="button" class="star-btn" data-val="2">★</button>
+          <button type="button" class="star-btn" data-val="3">★</button>
+          <button type="button" class="star-btn" data-val="4">★</button>
+          <button type="button" class="star-btn" data-val="5">★</button>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Your Name</label>
+          <input type="text" id="review-name" placeholder="Name"/>
+        </div>
+        <div class="form-group">
+          <label>Visit Date</label>
+          <input type="date" id="review-date"/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Your Review</label>
+        <textarea id="review-text" placeholder="Tell us about your experience..."></textarea>
+      </div>
+      <button class="btn-primary" style="width:100%" onclick="submitReview()">Submit Review</button>
+      <div class="form-message" id="review-msg"></div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <div class="logo" id="footer-logo">🍽️ Spice Garden</div>
+      <p id="footer-desc">A premium dining experience crafted with passion and authenticity.</p>
+      <div class="social-links">
+        <a class="social-link" id="social-ig" href="#" target="_blank">ig</a>
+        <a class="social-link" id="social-fb" href="#" target="_blank">fb</a>
+        <a class="social-link" id="social-wa" href="#" target="_blank">wa</a>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h4>Navigation</h4>
+      <ul>
+        <li><a href="#about">About Us</a></li>
+        <li><a href="#menu">Our Menu</a></li>
+        <li><a href="#gallery">Gallery</a></li>
+        <li><a href="#reservation">Reservations</a></li>
+        <li><a href="#reviews">Reviews</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Contact</h4>
+      <p id="footer-address">123 Main Boulevard,<br/>DHA Phase 5, Lahore</p>
+      <br/>
+      <p id="footer-phone">+92 300 1234567</p>
+    </div>
+    <div class="footer-col">
+      <h4>Hours</h4>
+      <p id="footer-hours">Mon–Thu: 12pm–11pm<br/>Fri–Sun: 12pm–12am</p>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2024 <span id="footer-name">Spice Garden</span>. All rights reserved. | Designed with ❤️ for the finest dining experience.</p>
+  </div>
+</footer>
+
+<!-- CART WIDGET -->
+<div id="cart-widget">
+  <div class="cart-panel" id="cart-panel">
+    <h3>🛒 Your Order</h3>
+    <div class="cart-items" id="cart-items-list">
+      <div class="cart-empty">Your cart is empty</div>
+    </div>
+    <div class="cart-total" id="cart-total" style="display:none">Total: PKR <span id="cart-total-amount">0</span></div>
+    <button class="btn-primary" style="width:100%;display:none" id="checkout-btn" onclick="openOrderModal()">Place Order</button>
+  </div>
+  <button class="cart-toggle" onclick="toggleCart()">
+    🛒<span class="cart-count" id="cart-count">0</span>
+  </button>
+</div>
+
+<!-- ORDER MODAL -->
+<div id="order-modal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2>Complete Order</h2>
+      <button class="modal-close" onclick="closeOrderModal()">×</button>
+    </div>
+    <div class="form-group">
+      <label>Full Name</label>
+      <input type="text" id="order-name" placeholder="Your name" required/>
+    </div>
+    <div class="form-group">
+      <label>Phone Number</label>
+      <input type="tel" id="order-phone" placeholder="+92 300 0000000" required/>
+    </div>
+    <div class="form-group">
+      <label>Delivery Address</label>
+      <textarea id="order-address" placeholder="Full delivery address..."></textarea>
+    </div>
+    <div class="form-group">
+      <label>Order Type</label>
+      <select id="order-type">
+        <option value="delivery">Home Delivery</option>
+        <option value="pickup">Pickup</option>
+        <option value="dine-in">Dine In</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Special Instructions</label>
+      <textarea id="order-notes" placeholder="Any special requests..."></textarea>
+    </div>
+    <div style="background:var(--dark2);padding:1rem;margin-bottom:1rem;font-size:0.78rem;">
+      <div id="order-summary-items"></div>
+      <div style="border-top:1px solid rgba(201,168,76,0.2);margin-top:0.8rem;padding-top:0.8rem;color:var(--gold);font-family:var(--font-display);font-size:1.1rem;">
+        Total: PKR <span id="order-summary-total">0</span>
+      </div>
+    </div>
+    <button class="btn-primary" style="width:100%" onclick="placeOrder()">Confirm Order</button>
+    <div class="form-message" id="order-msg"></div>
+  </div>
+</div>
+
+<!-- ADMIN BUTTON -->
+<button id="admin-btn" onclick="openAdmin()">⚙ Admin</button>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+  // ─── CONFIG ───────────────────────────────────────────────────────────────
+  const API = 'http://localhost:5000/api'; // Change this to your deployed backend URL
+  
+  // ─── STATE ────────────────────────────────────────────────────────────────
+  let appData = null;
+  let cart = [];
+  let selectedRating = 0;
+  let activeCategory = 0;
+
+  // ─── INIT ─────────────────────────────────────────────────────────────────
+  async function init() {
+    try {
+      const res = await fetch(`${API}/data`);
+      appData = await res.json();
+    } catch {
+      // Use fallback data if backend not running
+      appData = getFallbackData();
+    }
+    renderAll();
+    setTimeout(() => {
+      document.getElementById('loader').classList.add('hidden');
+    }, 1000);
+  }
+
+  function renderAll() {
+    applyBusinessInfo();
+    renderMenu();
+    renderGallery();
+    renderReviews();
+  }
+
+  // ─── BUSINESS INFO ────────────────────────────────────────────────────────
+  function applyBusinessInfo() {
+    const b = appData.business;
+    document.title = `${b.name} — ${b.tagline}`;
+    // setText('nav-logo', `${b.logo} ${b.name}`);
+    setText('nav-title', b.name);
+    setText('hero-title', b.name);
+    setText('hero-tagline', b.tagline);
+    setText('about-desc', b.description);
+    setText('info-address', b.address);
+    setText('info-phone', b.phone);
+    setText('info-hours', b.hours);
+    setText('info-email', b.email);
+    setText('footer-logo', `${b.logo} ${b.name}`);
+    setText('footer-desc', b.description);
+    setText('footer-address', b.address);
+    setText('footer-phone', b.phone);
+    setText('footer-hours', b.hours);
+    setText('footer-name', b.name);
+    if (b.socialMedia) {
+      setAttr('social-ig', 'href', b.socialMedia.instagram);
+      setAttr('social-fb', 'href', b.socialMedia.facebook);
+      setAttr('social-wa', 'href', `https://wa.me/${b.socialMedia.whatsapp}`);
+    }
+  }
+
+  // ─── MENU ─────────────────────────────────────────────────────────────────
+  function renderMenu() {
+    const tabsEl = document.getElementById('menu-tabs');
+    tabsEl.innerHTML = appData.menu.map((cat, i) => `
+      <button class="menu-tab ${i === 0 ? 'active' : ''}" onclick="switchCategory(${i})">${cat.category}</button>
+    `).join('');
+    activeCategory = 0;
+    renderMenuItems(0);
+  }
+
+  function switchCategory(idx) {
+    activeCategory = idx;
+    document.querySelectorAll('.menu-tab').forEach((t, i) => {
+      t.classList.toggle('active', i === idx);
+    });
+    renderMenuItems(idx);
+  }
+
+  function renderMenuItems(idx) {
+    const cat = appData.menu[idx];
+    document.getElementById('menu-grid').innerHTML = cat.items.map(item => `
+      <div class="menu-item" onclick="addToCart(${item.id})">
+        <div class="menu-item-emoji">${item.image}</div>
+        <div class="menu-item-info">
+          <div class="menu-item-name">${item.name}</div>
+          <div class="menu-item-desc">${item.description}</div>
+          <div class="menu-item-footer">
+            <div class="menu-item-price">PKR ${item.price.toLocaleString()}</div>
+            <div style="display:flex;gap:0.5rem;align-items:center">
+              ${item.popular ? '<span class="popular-badge">Popular</span>' : ''}
+              <button class="add-btn" onclick="event.stopPropagation();addToCart(${item.id})">+</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  // ─── GALLERY ──────────────────────────────────────────────────────────────
+  function renderGallery() {
+    document.getElementById('gallery-grid').innerHTML = appData.gallery.map(g => `
+      <div class="gallery-item">
+        <div>${g.emoji}</div>
+        <div class="gallery-caption">${g.caption}</div>
+      </div>
+    `).join('');
+  }
+
+  // ─── REVIEWS ──────────────────────────────────────────────────────────────
+  function renderReviews() {
+    document.getElementById('reviews-grid').innerHTML = appData.reviews.map(r => `
+      <div class="review-card">
+        <div class="review-stars">${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)}</div>
+        <div class="review-text">"${r.text}"</div>
+        <div class="review-author">
+          <div class="review-avatar">${r.name.charAt(0)}</div>
+          <div>
+            <div class="review-name">${r.name}</div>
+            <div class="review-date">${r.date}</div>
+          </div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  // ─── STAR RATING ──────────────────────────────────────────────────────────
+  document.getElementById('star-input').addEventListener('click', e => {
+    if (e.target.classList.contains('star-btn')) {
+      selectedRating = parseInt(e.target.dataset.val);
+      document.querySelectorAll('.star-btn').forEach((btn, i) => {
+        btn.classList.toggle('active', i < selectedRating);
+      });
+    }
+  });
+
+  // ─── CART ─────────────────────────────────────────────────────────────────
+  function addToCart(itemId) {
+    let item = null;
+    appData.menu.forEach(cat => {
+      const found = cat.items.find(i => i.id === itemId);
+      if (found) item = found;
+    });
+    if (!item) return;
+    const existing = cart.find(c => c.id === itemId);
+    if (existing) existing.qty++;
+    else cart.push({ ...item, qty: 1 });
+    updateCartUI();
+    showToast(`${item.name} added to cart!`);
+  }
+
+  function removeFromCart(itemId) {
+    cart = cart.filter(c => c.id !== itemId);
+    updateCartUI();
+  }
+
+  function updateCartUI() {
+    const count = cart.reduce((s, i) => s + i.qty, 0);
+    const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+    document.getElementById('cart-count').textContent = count;
+    const listEl = document.getElementById('cart-items-list');
+    if (cart.length === 0) {
+      listEl.innerHTML = '<div class="cart-empty">Your cart is empty</div>';
+      document.getElementById('cart-total').style.display = 'none';
+      document.getElementById('checkout-btn').style.display = 'none';
+    } else {
+      listEl.innerHTML = cart.map(i => `
+        <div class="cart-item">
+          <span class="cart-item-name">${i.qty}× ${i.name}</span>
+          <span class="cart-item-price">PKR ${(i.price * i.qty).toLocaleString()}</span>
+          <button class="cart-item-remove" onclick="removeFromCart(${i.id})">×</button>
+        </div>
+      `).join('');
+      document.getElementById('cart-total').style.display = 'block';
+      document.getElementById('cart-total-amount').textContent = total.toLocaleString();
+      document.getElementById('checkout-btn').style.display = 'block';
+    }
+  }
+
+  function toggleCart() {
+    document.getElementById('cart-panel').classList.toggle('open');
+  }
+
+  // ─── ORDER ────────────────────────────────────────────────────────────────
+  function openOrderModal() {
+    document.getElementById('cart-panel').classList.remove('open');
+    const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+    document.getElementById('order-summary-items').innerHTML = cart.map(i =>
+      `<div style="display:flex;justify-content:space-between;margin-bottom:0.4rem;font-size:0.75rem;">
+        <span>${i.qty}× ${i.name}</span><span style="color:var(--gold)">PKR ${(i.price*i.qty).toLocaleString()}</span>
+      </div>`
+    ).join('');
+    document.getElementById('order-summary-total').textContent = total.toLocaleString();
+    document.getElementById('order-modal').classList.add('open');
+  }
+
+  function closeOrderModal() {
+    document.getElementById('order-modal').classList.remove('open');
+  }
+
+  async function placeOrder() {
+    const name = document.getElementById('order-name').value.trim();
+    const phone = document.getElementById('order-phone').value.trim();
+    if (!name || !phone) { showMsg('order-msg', 'Please fill in name and phone.', 'error'); return; }
+    const order = {
+      name, phone,
+      address: document.getElementById('order-address').value,
+      type: document.getElementById('order-type').value,
+      notes: document.getElementById('order-notes').value,
+      items: cart,
+      total: cart.reduce((s, i) => s + i.price * i.qty, 0)
+    };
+    try {
+      await fetch(`${API}/orders`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(order) });
+    } catch {}
+    cart = [];
+    updateCartUI();
+    closeOrderModal();
+    showToast('Order placed successfully! We\'ll call you shortly.');
+  }
+
+  // ─── RESERVATION ──────────────────────────────────────────────────────────
+  async function submitReservation(e) {
+    e.preventDefault();
+    const data = {
+      name: document.getElementById('res-name').value,
+      phone: document.getElementById('res-phone').value,
+      date: document.getElementById('res-date').value,
+      time: document.getElementById('res-time').value,
+      guests: document.getElementById('res-guests').value,
+      occasion: document.getElementById('res-occasion').value,
+      notes: document.getElementById('res-notes').value
+    };
+    try {
+      await fetch(`${API}/reservations`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+    } catch {}
+    showMsg('res-msg', `✓ Reservation confirmed for ${data.name}! We'll call to confirm shortly.`, 'success');
+    document.getElementById('reservation-form').reset();
+  }
+
+  // ─── REVIEW ───────────────────────────────────────────────────────────────
+  async function submitReview() {
+    const name = document.getElementById('review-name').value.trim();
+    const text = document.getElementById('review-text').value.trim();
+    if (!name || !text) { showMsg('review-msg', 'Please fill in all fields.', 'error'); return; }
+    if (selectedRating === 0) { showMsg('review-msg', 'Please select a rating.', 'error'); return; }
+    const review = { name, text, rating: selectedRating, date: document.getElementById('review-date').value || new Date().toISOString().split('T')[0] };
+    try {
+      const res = await fetch(`${API}/reviews`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(review) });
+      const data = await res.json();
+      if (data.success) appData.reviews.push(data.review);
+    } catch {
+      appData.reviews.push({ ...review, id: Date.now() });
+    }
+    renderReviews();
+    showMsg('review-msg', '✓ Thank you for your review!', 'success');
+    document.getElementById('review-name').value = '';
+    document.getElementById('review-text').value = '';
+    document.getElementById('review-date').value = '';
+    selectedRating = 0;
+    document.querySelectorAll('.star-btn').forEach(b => b.classList.remove('active'));
+  }
+
+  // ─── ADMIN ────────────────────────────────────────────────────────────────
+  function openAdmin() {
+    const pass = prompt('Enter admin password:');
+    if (pass !== 'admin123') { alert('Wrong password!'); return; }
+    const name = prompt('Business Name:', appData.business.name);
+    if (name) appData.business.name = name;
+    const tagline = prompt('Tagline:', appData.business.tagline);
+    if (tagline) appData.business.tagline = tagline;
+    const phone = prompt('Phone:', appData.business.phone);
+    if (phone) appData.business.phone = phone;
+    const address = prompt('Address:', appData.business.address);
+    if (address) appData.business.address = address;
+    try {
+      fetch(`${API}/business`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(appData.business) });
+    } catch {}
+    applyBusinessInfo();
+    showToast('Business info updated!');
+  }
+
+  // ─── HELPERS ──────────────────────────────────────────────────────────────
+  function setText(id, text) { const el = document.getElementById(id); if (el) el.textContent = text; }
+  function setAttr(id, attr, val) { const el = document.getElementById(id); if (el) el.setAttribute(attr, val); }
+  function scrollToSection(id) { document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' }); }
+  function toggleMobileNav() { document.querySelector('.nav-links').style.display = document.querySelector('.nav-links').style.display === 'flex' ? 'none' : 'flex'; }
+  function showMsg(id, msg, type) {
+    const el = document.getElementById(id);
+    el.textContent = msg; el.className = `form-message ${type}`; el.style.display = 'block';
+    setTimeout(() => el.style.display = 'none', 5000);
+  }
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3000);
+  }
+
+  // ─── NAV SCROLL ───────────────────────────────────────────────────────────
+  window.addEventListener('scroll', () => {
+    document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 80);
+  });
+
+  // ─── FALLBACK DATA ────────────────────────────────────────────────────────
+  function getFallbackData() {
+    return {
+      business: {
+        name: "Spice Garden", tagline: "Authentic Flavors, Unforgettable Moments",
+        description: "A premium dining experience with the finest Pakistani & Continental cuisine.",
+        phone: "+92 300 1234567", email: "info@spicegarden.pk",
+        address: "123 Main Boulevard, DHA Phase 5, Lahore",
+        hours: "Mon–Thu: 12pm–11pm | Fri–Sun: 12pm–12am", logo: "🍽️",
+        socialMedia: { instagram: "#", facebook: "#", whatsapp: "923001234567" }
+      },
+      menu: [
+        { id:1, category:"Starters", items:[
+          { id:101, name:"Chicken Tikka", price:650, description:"Tender marinated chicken grilled to perfection", popular:true, image:"🍗" },
+          { id:102, name:"Seekh Kebab", price:550, description:"Minced beef kebabs with aromatic spices", popular:false, image:"🥩" }
+        ]},
+        { id:2, category:"Main Course", items:[
+          { id:201, name:"Karahi Gosht", price:1800, description:"Slow-cooked mutton in rich tomato gravy", popular:true, image:"🍲" },
+          { id:202, name:"Butter Chicken", price:1400, description:"Creamy tomato gravy with tender chicken", popular:true, image:"🍛" },
+          { id:203, name:"Biryani (Full)", price:2500, description:"Aromatic basmati rice with tender meat", popular:true, image:"🍚" }
+        ]},
+        { id:3, category:"Desserts", items:[
+          { id:301, name:"Gulab Jamun", price:350, description:"Soft milk dumplings in rose syrup", popular:true, image:"🍮" }
+        ]},
+        { id:4, category:"Beverages", items:[
+          { id:401, name:"Mango Lassi", price:300, description:"Fresh mango blended with creamy yogurt", popular:true, image:"🥭" },
+          { id:402, name:"Doodh Pati Chai", price:150, description:"Traditional Pakistani milk tea", popular:true, image:"🍵" }
+        ]}
+      ],
+      gallery: [
+        { id:1, emoji:"🍽️", caption:"Signature presentation" },
+        { id:2, emoji:"👨‍🍳", caption:"Master chefs at work" },
+        { id:3, emoji:"🌿", caption:"Fresh ingredients daily" },
+        { id:4, emoji:"🕯️", caption:"Romantic ambiance" },
+        { id:5, emoji:"🎉", caption:"Private dining events" },
+        { id:6, emoji:"🍷", caption:"Premium beverages" }
+      ],
+      reviews: [
+        { id:1, name:"Ahmed K.", rating:5, text:"Absolutely incredible food! The Karahi Gosht is the best I've had in the city.", date:"2024-01-15" },
+        { id:2, name:"Sana M.", rating:5, text:"Beautiful ambiance and exceptional service. Will definitely come back!", date:"2024-01-20" },
+        { id:3, name:"Usman A.", rating:4, text:"Great food and quick delivery. The Biryani is a must-try!", date:"2024-01-25" }
+      ]
+    };
+  }
+
+  // ─── START ────────────────────────────────────────────────────────────────
+  init();
+</script>
+</body>
+</html>

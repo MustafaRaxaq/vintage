@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin Dashboard — Orders & Reservations</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,400&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --gold: #c9a84c;
+      --gold-light: #e8c97a;
+      --black: #0a0a0a;
+      --dark: #111111;
+      --dark2: #1a1a1a;
+      --dark3: #222222;
+      --white: #f5f0e8;
+      --gray: #888;
+      --green: #4caf7d;
+      --red: #e05555;
+      --blue: #5588e0;
+      --font-display: 'Cormorant Garamond', serif;
+      --font-body: 'Montserrat', sans-serif;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: var(--black);
+      color: var(--white);
+      font-family: var(--font-body);
+      font-weight: 300;
+      min-height: 100vh;
+    }
+
+    /* ── LOGIN SCREEN ── */
+    #login-screen {
+      position: fixed; inset: 0;
+      background: var(--black);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 9999;
+    }
+    #login-screen.hidden { display: none; }
+    .login-box {
+      background: var(--dark);
+      border: 1px solid rgba(201,168,76,0.2);
+      padding: 3rem;
+      width: 100%; max-width: 380px;
+      text-align: center;
+    }
+    .login-box h1 {
+      font-family: var(--font-display);
+      font-size: 2rem; color: var(--gold);
+      margin-bottom: 0.5rem;
+    }
+    .login-box p { font-size: 0.75rem; color: var(--gray); margin-bottom: 2rem; }
+    .login-box input {
+      width: 100%;
+      background: var(--dark2);
+      border: 1px solid rgba(255,255,255,0.08);
+      color: var(--white);
+      padding: 0.9rem 1rem;
+      font-family: var(--font-body);
+      font-size: 0.85rem;
+      outline: none;
+      margin-bottom: 1rem;
+      text-align: center;
+      letter-spacing: 0.2em;
+      transition: border-color 0.3s;
+    }
+    .login-box input:focus { border-color: var(--gold); }
+    .login-error { color: var(--red); font-size: 0.75rem; margin-bottom: 1rem; display: none; }
+
+    /* ── HEADER ── */
+    header {
+      background: var(--dark);
+      border-bottom: 1px solid rgba(201,168,76,0.15);
+      padding: 1.2rem 2.5rem;
+      display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 100;
+    }
+    .header-left { display: flex; align-items: center; gap: 1.5rem; }
+    .header-logo {
+      font-family: var(--font-display);
+      font-size: 1.5rem; color: var(--gold);
+    }
+    .header-subtitle {
+      font-size: 0.65rem; letter-spacing: 0.2em;
+      text-transform: uppercase; color: var(--gray);
+      border-left: 1px solid rgba(201,168,76,0.2);
+      padding-left: 1.5rem;
+    }
+    .header-right { display: flex; align-items: center; gap: 1rem; }
+    .live-badge {
+      display: flex; align-items: center; gap: 0.5rem;
+      font-size: 0.65rem; letter-spacing: 0.1em;
+      color: var(--green); text-transform: uppercase;
+    }
+    .live-dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--green);
+      animation: blink 1.5s ease infinite;
+    }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+    .logout-btn {
+      background: transparent;
+      border: 1px solid rgba(201,168,76,0.3);
+      color: var(--gold); padding: 0.5rem 1rem;
+      font-size: 0.65rem; letter-spacing: 0.1em;
+      text-transform: uppercase; cursor: pointer;
+      transition: all 0.3s; font-family: var(--font-body);
+    }
+    .logout-btn:hover { background: var(--gold); color: var(--black); }
+    .back-btn {
+      background: transparent;
+      border: 1px solid rgba(255,255,255,0.1);
+      color: var(--gray); padding: 0.5rem 1rem;
+      font-size: 0.65rem; letter-spacing: 0.1em;
+      text-transform: uppercase; cursor: pointer;
+      transition: all 0.3s; font-family: var(--font-body);
+      text-decoration: none; display: inline-block;
+    }
+    .back-btn:hover { border-color: var(--white); color: var(--white); }
+
+    /* ── LAYOUT ── */
+    main { padding: 2.5rem; max-width: 1400px; margin: 0 auto; }
+
+    /* ── STATS ── */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+      margin-bottom: 2.5rem;
+    }
+    .stat-card {
+      background: var(--dark);
+      border: 1px solid rgba(201,168,76,0.08);
+      padding: 1.5rem;
+      transition: border-color 0.3s;
+    }
+    .stat-card:hover { border-color: rgba(201,168,76,0.25); }
+    .stat-label {
+      font-size: 0.6rem; letter-spacing: 0.2em;
+      text-transform: uppercase; color: var(--gray);
+      margin-bottom: 0.8rem;
+    }
+    .stat-value {
+      font-family: var(--font-display);
+      font-size: 2.2rem; color: var(--gold);
+      line-height: 1;
+    }
+    .stat-sub { font-size: 0.7rem; color: var(--gray); margin-top: 0.4rem; }
+
+    /* ── TABS ── */
+    .tabs {
+      display: flex; gap: 0;
+      border: 1px solid rgba(201,168,76,0.2);
+      display: inline-flex;
+      margin-bottom: 2rem;
+    }
+    .tab-btn {
+      padding: 0.8rem 2rem;
+      background: transparent; border: none;
+      color: var(--gray); font-family: var(--font-body);
+      font-size: 0.7rem; letter-spacing: 0.15em;
+      text-transform: uppercase; cursor: pointer;
+      transition: all 0.3s;
+      border-right: 1px solid rgba(201,168,76,0.2);
+      position: relative;
+    }
+    .tab-btn:last-child { border-right: none; }
+    .tab-btn.active { background: var(--gold); color: var(--black); font-weight: 500; }
+    .tab-btn:hover:not(.active) { color: var(--white); }
+    .tab-badge {
+      background: var(--dark3);
+      color: var(--gold);
+      font-size: 0.55rem;
+      padding: 0.1rem 0.4rem;
+      margin-left: 0.4rem;
+      border-radius: 2px;
+    }
+    .tab-btn.active .tab-badge { background: rgba(0,0,0,0.2); color: var(--black); }
+
+    /* ── TOOLBAR ── */
+    .toolbar {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;
+    }
+    .search-box {
+      display: flex; align-items: center; gap: 0.8rem;
+      background: var(--dark);
+      border: 1px solid rgba(255,255,255,0.08);
+      padding: 0.7rem 1rem;
+      flex: 1; max-width: 320px;
+    }
+    .search-box input {
+      background: none; border: none; outline: none;
+      color: var(--white); font-family: var(--font-body);
+      font-size: 0.8rem; font-weight: 300; width: 100%;
+    }
+    .search-box input::placeholder { color: var(--gray); }
+    .search-icon { color: var(--gray); font-size: 0.9rem; }
+    .filter-select {
+      background: var(--dark);
+      border: 1px solid rgba(255,255,255,0.08);
+      color: var(--white); padding: 0.7rem 1rem;
+      font-family: var(--font-body); font-size: 0.75rem;
+      outline: none; cursor: pointer;
+    }
+    .filter-select option { background: var(--dark2); }
+    .refresh-btn {
+      background: transparent;
+      border: 1px solid rgba(201,168,76,0.3);
+      color: var(--gold); padding: 0.7rem 1.2rem;
+      font-size: 0.7rem; letter-spacing: 0.1em;
+      text-transform: uppercase; cursor: pointer;
+      transition: all 0.3s; font-family: var(--font-body);
+    }
+    .refresh-btn:hover { background: var(--gold); color: var(--black); }
+    .refresh-btn.spinning { animation: spin 1s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── TABLE ── */
+    .table-wrap {
+      background: var(--dark);
+      border: 1px solid rgba(201,168,76,0.08);
+      overflow-x: auto;
+    }
+    table { width: 100%; border-collapse: collapse; }
+    thead tr {
+      border-bottom: 1px solid rgba(201,168,76,0.15);
+    }
+    th {
+      padding: 1rem 1.2rem;
+      font-size: 0.6rem; letter-spacing: 0.2em;
+      text-transform: uppercase; color: var(--gold);
+      font-weight: 500; text-align: left; white-space: nowrap;
+    }
+    td {
+      padding: 1rem 1.2rem;
+      font-size: 0.78rem; color: var(--gray);
+      border-bottom: 1px solid rgba(255,255,255,0.03);
+      vertical-align: top;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(201,168,76,0.03); }
+    .td-name { color: var(--white); font-weight: 400; }
+    .td-amount { color: var(--gold); font-family: var(--font-display); font-size: 1rem; }
+
+    /* ── STATUS BADGES ── */
+    .badge {
+      display: inline-block;
+      padding: 0.25rem 0.7rem;
+      font-size: 0.6rem; letter-spacing: 0.1em;
+      text-transform: uppercase; border-radius: 2px;
+    }
+    .badge-pending { background: rgba(201,168,76,0.1); color: var(--gold); border: 1px solid rgba(201,168,76,0.3); }
+    .badge-received { background: rgba(85,136,224,0.1); color: var(--blue); border: 1px solid rgba(85,136,224,0.3); }
+    .badge-confirmed { background: rgba(76,175,125,0.1); color: var(--green); border: 1px solid rgba(76,175,125,0.3); }
+    .badge-completed { background: rgba(76,175,125,0.15); color: var(--green); border: 1px solid rgba(76,175,125,0.4); }
+    .badge-cancelled { background: rgba(224,85,85,0.1); color: var(--red); border: 1px solid rgba(224,85,85,0.3); }
+    .badge-preparing { background: rgba(201,168,76,0.15); color: var(--gold-light); border: 1px solid rgba(201,168,76,0.4); }
+
+    /* ── STATUS DROPDOWN ── */
+    .status-select {
+      background: var(--dark2);
+      border: 1px solid rgba(255,255,255,0.08);
+      color: var(--white); padding: 0.3rem 0.6rem;
+      font-family: var(--font-body); font-size: 0.7rem;
+      cursor: pointer; outline: none; transition: border-color 0.3s;
+    }
+    .status-select:focus { border-color: var(--gold); }
+
+    /* ── ORDER ITEMS ── */
+    .order-items { display: flex; flex-direction: column; gap: 0.3rem; }
+    .order-item-line {
+      display: flex; gap: 0.5rem;
+      font-size: 0.72rem;
+    }
+    .order-item-qty { color: var(--gold); font-weight: 500; }
+
+    /* ── EMPTY STATE ── */
+    .empty-state {
+      text-align: center;
+      padding: 5rem 2rem;
+      color: var(--gray);
+    }
+    .empty-state .empty-icon { font-size: 3rem; margin-bottom: 1rem; opacity: 0.4; }
+    .empty-state p { font-size: 0.8rem; }
+
+    /* ── LOADING ── */
+    .loading-state {
+      text-align: center; padding: 4rem;
+      color: var(--gray); font-size: 0.8rem;
+    }
+    .loading-dots::after {
+      content: '...';
+      animation: dots 1.5s steps(3, end) infinite;
+    }
+    @keyframes dots {
+      0%  { content: '.'; }
+      33% { content: '..'; }
+      66% { content: '...'; }
+    }
+
+    /* ── TOAST ── */
+    .toast {
+      position: fixed; bottom: 2rem; right: 2rem;
+      background: var(--dark2); border: 1px solid var(--gold);
+      color: var(--white); padding: 0.9rem 1.5rem;
+      font-size: 0.78rem; z-index: 5000;
+      transform: translateY(80px); opacity: 0;
+      transition: all 0.4s; pointer-events: none;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+
+    /* ── DETAIL MODAL ── */
+    #detail-modal {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.85);
+      z-index: 2000;
+      display: none; align-items: center; justify-content: center;
+      padding: 2rem;
+    }
+    #detail-modal.open { display: flex; }
+    .modal-box {
+      background: var(--dark);
+      border: 1px solid rgba(201,168,76,0.2);
+      padding: 2.5rem; width: 100%;
+      max-width: 500px; max-height: 90vh; overflow-y: auto;
+    }
+    .modal-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 1.5rem;
+    }
+    .modal-header h2 {
+      font-family: var(--font-display);
+      font-size: 1.6rem; font-weight: 300; color: var(--gold);
+    }
+    .modal-close {
+      background: none; border: none; color: var(--gray);
+      font-size: 1.8rem; cursor: pointer; line-height: 1;
+      transition: color 0.2s;
+    }
+    .modal-close:hover { color: var(--white); }
+    .detail-row {
+      display: flex; justify-content: space-between;
+      padding: 0.7rem 0;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+      font-size: 0.78rem;
+    }
+    .detail-row:last-child { border-bottom: none; }
+    .detail-key { color: var(--gray); }
+    .detail-val { color: var(--white); text-align: right; max-width: 60%; }
+    .detail-section-title {
+      font-size: 0.6rem; letter-spacing: 0.2em;
+      text-transform: uppercase; color: var(--gold);
+      margin: 1.5rem 0 0.8rem;
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 900px) {
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      header { padding: 1rem 1.5rem; }
+      main { padding: 1.5rem; }
+    }
+    @media (max-width: 600px) {
+      .stats-grid { grid-template-columns: 1fr 1fr; }
+      .header-subtitle { display: none; }
+      th, td { padding: 0.8rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-box">
+    <h1>🔐 Admin</h1>
+    <p>Enter password to access the dashboard</p>
+    <input type="password" id="login-input" placeholder="Password" onkeydown="if(event.key==='Enter') checkLogin()"/>
+    <div class="login-error" id="login-error">Incorrect password. Try again.</div>
+    <button class="logout-btn" style="width:100%;padding:0.9rem" onclick="checkLogin()">Enter Dashboard</button>
+  </div>
+</div>
+
+<!-- HEADER -->
+<header>
+  <div class="header-left">
+    <div class="header-logo">🍽️ Admin Panel</div>
+    <div class="header-subtitle">Orders & Reservations</div>
+  </div>
+  <div class="header-right">
+    <div class="live-badge"><div class="live-dot"></div> Live</div>
+    <a href="index.html" class="back-btn">← Website</a>
+    <button class="logout-btn" onclick="logout()">Logout</button>
+  </div>
+</header>
+
+<!-- MAIN -->
+<main>
+
+  <!-- STATS -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-label">Total Orders</div>
+      <div class="stat-value" id="stat-orders">—</div>
+      <div class="stat-sub" id="stat-orders-sub">Loading...</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Total Revenue</div>
+      <div class="stat-value" id="stat-revenue">—</div>
+      <div class="stat-sub">PKR earned</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Reservations</div>
+      <div class="stat-value" id="stat-reservations">—</div>
+      <div class="stat-sub" id="stat-res-sub">Loading...</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Pending Actions</div>
+      <div class="stat-value" id="stat-pending">—</div>
+      <div class="stat-sub">Need attention</div>
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('orders')" id="tab-orders">
+      🛒 Orders <span class="tab-badge" id="badge-orders">0</span>
+    </button>
+    <button class="tab-btn" onclick="switchTab('reservations')" id="tab-reservations">
+      📅 Reservations <span class="tab-badge" id="badge-reservations">0</span>
+    </button>
+  </div>
+
+  <!-- TOOLBAR -->
+  <div class="toolbar">
+    <div class="search-box">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="search-input" placeholder="Search by name or phone..." oninput="applyFilters()"/>
+    </div>
+    <div style="display:flex;gap:0.8rem;flex-wrap:wrap">
+      <select class="filter-select" id="status-filter" onchange="applyFilters()">
+        <option value="">All Statuses</option>
+        <option value="received">Received</option>
+        <option value="pending">Pending</option>
+        <option value="confirmed">Confirmed</option>
+        <option value="preparing">Preparing</option>
+        <option value="completed">Completed</option>
+        <option value="cancelled">Cancelled</option>
+      </select>
+      <select class="filter-select" id="sort-filter" onchange="applyFilters()">
+        <option value="newest">Newest First</option>
+        <option value="oldest">Oldest First</option>
+        <option value="amount">Highest Amount</option>
+      </select>
+      <button class="refresh-btn" id="refresh-btn" onclick="fetchData()">↻ Refresh</button>
+    </div>
+  </div>
+
+  <!-- TABLE CONTAINER -->
+  <div id="table-container">
+    <div class="loading-state"><span class="loading-dots">Loading</span></div>
+  </div>
+
+</main>
+
+<!-- DETAIL MODAL -->
+<div id="detail-modal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2 id="modal-title">Details</h2>
+      <button class="modal-close" onclick="closeModal()">×</button>
+    </div>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+  // ── CONFIG ─────────────────────────────────────────────────────────────────
+  const API = 'http://localhost:5000/api'; // ← Change to your deployed backend URL
+  const ADMIN_PASSWORD = 'admin123';       // ← Change this password
+  const AUTO_REFRESH_INTERVAL = 30000;     // Auto refresh every 30 seconds
+
+  // ── STATE ──────────────────────────────────────────────────────────────────
+  let orders = [];
+  let reservations = [];
+  let activeTab = 'orders';
+  let refreshTimer = null;
+
+  // ── LOGIN ──────────────────────────────────────────────────────────────────
+  function checkLogin() {
+    const val = document.getElementById('login-input').value;
+    if (val === ADMIN_PASSWORD) {
+      document.getElementById('login-screen').classList.add('hidden');
+      fetchData();
+      startAutoRefresh();
+    } else {
+      document.getElementById('login-error').style.display = 'block';
+      document.getElementById('login-input').value = '';
+    }
+  }
+
+  function logout() {
+    document.getElementById('login-screen').classList.remove('hidden');
+    document.getElementById('login-input').value = '';
+    stopAutoRefresh();
+  }
+
+  // ── FETCH DATA ─────────────────────────────────────────────────────────────
+  async function fetchData() {
+    const btn = document.getElementById('refresh-btn');
+    btn.classList.add('spinning');
+    try {
+      const [ordersRes, reservationsRes] = await Promise.all([
+        fetch(`${API}/orders`),
+        fetch(`${API}/reservations`)
+      ]);
+      orders = await ordersRes.json();
+      reservations = await reservationsRes.json();
+      updateStats();
+      applyFilters();
+      showToast('Data refreshed ✓');
+    } catch (err) {
+      // Use demo data if backend not running
+      orders = getDemoOrders();
+      reservations = getDemoReservations();
+      updateStats();
+      applyFilters();
+      showToast('Using demo data (backend offline)');
+    }
+    btn.classList.remove('spinning');
+  }
+
+  // ── STATS ──────────────────────────────────────────────────────────────────
+  function updateStats() {
+    const totalRevenue = orders.reduce((sum, o) => sum + (o.total || 0), 0);
+    const pendingOrders = orders.filter(o => o.status === 'received' || o.status === 'pending').length;
+    const pendingRes = reservations.filter(r => r.status === 'pending').length;
+
+    document.getElementById('stat-orders').textContent = orders.length;
+    document.getElementById('stat-orders-sub').textContent = `${pendingOrders} pending`;
+    document.getElementById('stat-revenue').textContent = totalRevenue.toLocaleString();
+    document.getElementById('stat-reservations').textContent = reservations.length;
+    document.getElementById('stat-res-sub').textContent = `${pendingRes} pending`;
+    document.getElementById('stat-pending').textContent = pendingOrders + pendingRes;
+
+    document.getElementById('badge-orders').textContent = orders.length;
+    document.getElementById('badge-reservations').textContent = reservations.length;
+  }
+
+  // ── TABS ───────────────────────────────────────────────────────────────────
+  function switchTab(tab) {
+    activeTab = tab;
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(`tab-${tab}`).classList.add('active');
+    document.getElementById('search-input').value = '';
+    document.getElementById('status-filter').value = '';
+    applyFilters();
+  }
+
+  // ── FILTERS ────────────────────────────────────────────────────────────────
+  function applyFilters() {
+    const search = document.getElementById('search-input').value.toLowerCase();
+    const statusFilter = document.getElementById('status-filter').value;
+    const sortFilter = document.getElementById('sort-filter').value;
+
+    let data = activeTab === 'orders' ? [...orders] : [...reservations];
+
+    // Search
+    if (search) {
+      data = data.filter(d =>
+        (d.name || '').toLowerCase().includes(search) ||
+        (d.phone || '').toLowerCase().includes(search)
+      );
+    }
+
+    // Status filter
+    if (statusFilter) {
+      data = data.filter(d => d.status === statusFilter);
+    }
+
+    // Sort
+    if (sortFilter === 'newest') data.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+    else if (sortFilter === 'oldest') data.sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
+    else if (sortFilter === 'amount') data.sort((a, b) => (b.total || 0) - (a.total || 0));
+
+    renderTable(data);
+  }
+
+  // ── RENDER TABLE ───────────────────────────────────────────────────────────
+  function renderTable(data) {
+    const container = document.getElementById('table-container');
+    if (data.length === 0) {
+      container.innerHTML = `
+        <div class="empty-state">
+          <div class="empty-icon">${activeTab === 'orders' ? '🛒' : '📅'}</div>
+          <p>No ${activeTab} found.</p>
+        </div>`;
+      return;
+    }
+    if (activeTab === 'orders') renderOrdersTable(data, container);
+    else renderReservationsTable(data, container);
+  }
+
+  function renderOrdersTable(data, container) {
+    container.innerHTML = `
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#ID</th>
+              <th>Customer</th>
+              <th>Items</th>
+              <th>Total</th>
+              <th>Type</th>
+              <th>Status</th>
+              <th>Time</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${data.map(order => `
+              <tr>
+                <td style="color:var(--gray);font-size:0.7rem">#${String(order.id).slice(-5)}</td>
+                <td>
+                  <div class="td-name">${order.name || '—'}</div>
+                  <div style="font-size:0.7rem;margin-top:0.2rem">${order.phone || ''}</div>
+                </td>
+                <td>
+                  <div class="order-items">
+                    ${(order.items || []).slice(0, 3).map(i =>
+                      `<div class="order-item-line"><span class="order-item-qty">${i.qty}×</span> ${i.name}</div>`
+                    ).join('')}
+                    ${(order.items || []).length > 3 ? `<div style="font-size:0.68rem;color:var(--gray)">+${order.items.length - 3} more</div>` : ''}
+                  </div>
+                </td>
+                <td class="td-amount">PKR ${(order.total || 0).toLocaleString()}</td>
+                <td><span class="badge badge-received">${order.type || 'delivery'}</span></td>
+                <td>
+                  <select class="status-select" onchange="updateStatus('orders', ${order.id}, this.value)">
+                    ${['received','preparing','completed','cancelled'].map(s =>
+                      `<option value="${s}" ${order.status === s ? 'selected' : ''}>${capitalize(s)}</option>`
+                    ).join('')}
+                  </select>
+                </td>
+                <td style="font-size:0.7rem;white-space:nowrap">${formatTime(order.createdAt)}</td>
+                <td>
+                  <button onclick="viewDetail('order', ${order.id})" style="background:none;border:1px solid rgba(201,168,76,0.3);color:var(--gold);padding:0.3rem 0.7rem;font-size:0.65rem;cursor:pointer;font-family:var(--font-body);transition:all 0.2s" onmouseover="this.style.background='var(--gold)';this.style.color='var(--black)'" onmouseout="this.style.background='none';this.style.color='var(--gold)'">View</button>
+                </td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>`;
+  }
+
+  function renderReservationsTable(data, container) {
+    container.innerHTML = `
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#ID</th>
+              <th>Guest</th>
+              <th>Date & Time</th>
+              <th>Guests</th>
+              <th>Occasion</th>
+              <th>Status</th>
+              <th>Booked At</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${data.map(res => `
+              <tr>
+                <td style="color:var(--gray);font-size:0.7rem">#${String(res.id).slice(-5)}</td>
+                <td>
+                  <div class="td-name">${res.name || '—'}</div>
+                  <div style="font-size:0.7rem;margin-top:0.2rem">${res.phone || ''}</div>
+                </td>
+                <td>
+                  <div style="color:var(--white)">${res.date || '—'}</div>
+                  <div style="font-size:0.7rem">${res.time || ''}</div>
+                </td>
+                <td style="color:var(--white)">${res.guests || '—'}</td>
+                <td>${res.occasion ? `<span class="badge badge-received">${res.occasion}</span>` : '<span style="color:var(--gray)">—</span>'}</td>
+                <td>
+                  <select class="status-select" onchange="updateStatus('reservations', ${res.id}, this.value)">
+                    ${['pending','confirmed','completed','cancelled'].map(s =>
+                      `<option value="${s}" ${res.status === s ? 'selected' : ''}>${capitalize(s)}</option>`
+                    ).join('')}
+                  </select>
+                </td>
+                <td style="font-size:0.7rem;white-space:nowrap">${formatTime(res.createdAt)}</td>
+                <td>
+                  <button onclick="viewDetail('reservation', ${res.id})" style="background:none;border:1px solid rgba(201,168,76,0.3);color:var(--gold);padding:0.3rem 0.7rem;font-size:0.65rem;cursor:pointer;font-family:var(--font-body);transition:all 0.2s" onmouseover="this.style.background='var(--gold)';this.style.color='var(--black)'" onmouseout="this.style.background='none';this.style.color='var(--gold)'">View</button>
+                </td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>`;
+  }
+
+  // ── UPDATE STATUS ──────────────────────────────────────────────────────────
+  async function updateStatus(type, id, newStatus) {
+    const list = type === 'orders' ? orders : reservations;
+    const item = list.find(i => i.id === id);
+    if (item) item.status = newStatus;
+    updateStats();
+    try {
+      const res = await fetch(`${API}/${type}/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: newStatus })
+      });
+      const data = await res.json();
+      if (data.success) {
+        showToast(`✓ Status saved: "${newStatus}"`);
+      } else {
+        showToast('⚠️ Could not save status');
+      }
+    } catch {
+      showToast('⚠️ Backend offline — change not saved');
+    }
+  }
+
+  // ── VIEW DETAIL ────────────────────────────────────────────────────────────
+  function viewDetail(type, id) {
+    const item = type === 'order'
+      ? orders.find(o => o.id === id)
+      : reservations.find(r => r.id === id);
+    if (!item) return;
+
+    document.getElementById('modal-title').textContent = type === 'order' ? '🛒 Order Details' : '📅 Reservation Details';
+
+    let html = '';
+    if (type === 'order') {
+      html = `
+        <div class="detail-section-title">Customer Info</div>
+        <div class="detail-row"><span class="detail-key">Name</span><span class="detail-val">${item.name || '—'}</span></div>
+        <div class="detail-row"><span class="detail-key">Phone</span><span class="detail-val">${item.phone || '—'}</span></div>
+        <div class="detail-row"><span class="detail-key">Type</span><span class="detail-val">${item.type || '—'}</span></div>
+        <div class="detail-row"><span class="detail-key">Address</span><span class="detail-val">${item.address || '—'}</span></div>
+        <div class="detail-row"><span class="detail-key">Notes</span><span class="detail-val">${item.notes || '—'}</span></div>
+        <div class="detail-section-title">Order Items</div>
+        ${(item.items || []).map(i => `
+          <div class="detail-row">
+            <span class="detail-key">${i.qty}× ${i.name}</span>
+            <span class="detail-val" style="color:var(--gold)">PKR ${(i.price * i.qty).toLocaleString()}</span>
+          </div>
+        `).join('')}
+        <div class="detail-row" style="border-top:1px solid rgba(201,168,76,0.2);margin-top:0.5rem">
+          <span class="detail-key" style="color:var(--gold)">Total</span>
+          <span class="detail-val" style="color:var(--gold);font-family:var(--font-display);font-size:1.2rem">PKR ${(item.total || 0).toLocaleString()}</span>
+        </div>
+        <div class="detail-section-title">Meta</div>
+        <div class="detail-row"><span class="detail-key">Order ID</span><span class="detail-val">#${item.id}</span></div>
+        <div class="detail-row"><span class="detail-key">Placed At</span><span class="detail-val">${formatTime(item.createdAt)}</span></div>
+        <div class="detail-row"><span class="detail-key">Status</span><span class="detail-val"><span class="badge badge-${item.status}">${item.status}</span></span></div>`;
+    } else {
+      html = `
+        <div class="detail-section-title">Guest Info</div>
+        <div class="detail-row"><span class="detail-key">Name</span><span class="detail-val">${item.name || '—'}</span></div>
+        <div class="detail-row"><span class="detail-key">Phone</span><span class="detail-val">${item.phone || '—'}</span></div>
+        <div class="detail-section-title">Reservation Details</div>
+        <div class="detail-row"><span class="detail-key">Date</span><span class="detail-val">${item.date || '—'}</span></div>
+        <div class="detail-row"><span class="detail-key">Time</span><span class="detail-val">${item.time || '—'}</span></div>
+        <div class="detail-row"><span class="detail-key">Guests</span><span class="detail-val">${item.guests || '—'}</span></div>
+        <div class="detail-row"><span class="detail-key">Occasion</span><span class="detail-val">${item.occasion || '—'}</span></div>
+        <div class="detail-row"><span class="detail-key">Notes</span><span class="detail-val">${item.notes || '—'}</span></div>
+        <div class="detail-section-title">Meta</div>
+        <div class="detail-row"><span class="detail-key">Booked At</span><span class="detail-val">${formatTime(item.createdAt)}</span></div>
+        <div class="detail-row"><span class="detail-key">Status</span><span class="detail-val"><span class="badge badge-${item.status}">${item.status}</span></span></div>`;
+    }
+
+    document.getElementById('modal-body').innerHTML = html;
+    document.getElementById('detail-modal').classList.add('open');
+  }
+
+  function closeModal() {
+    document.getElementById('detail-modal').classList.remove('open');
+  }
+
+  // ── AUTO REFRESH ───────────────────────────────────────────────────────────
+  function startAutoRefresh() {
+    refreshTimer = setInterval(fetchData, AUTO_REFRESH_INTERVAL);
+  }
+  function stopAutoRefresh() {
+    if (refreshTimer) clearInterval(refreshTimer);
+  }
+
+  // ── HELPERS ────────────────────────────────────────────────────────────────
+  function capitalize(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+  function formatTime(iso) {
+    if (!iso) return '—';
+    const d = new Date(iso);
+    return d.toLocaleDateString('en-PK', { day: 'numeric', month: 'short' }) + ' ' +
+           d.toLocaleTimeString('en-PK', { hour: '2-digit', minute: '2-digit' });
+  }
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3000);
+  }
+
+  // ── DEMO DATA (shown when backend is offline) ──────────────────────────────
+  function getDemoOrders() {
+    return [
+      { id: 1706000001, name: "Ahmed Khan", phone: "+92 300 1234567", items: [{qty:2, name:"Karahi Gosht", price:1800},{qty:1, name:"Mango Lassi", price:300}], total: 3900, type: "delivery", address: "DHA Phase 5, Lahore", notes: "Extra spicy please", status: "received", createdAt: new Date().toISOString() },
+      { id: 1706000002, name: "Sana Malik", phone: "+92 321 9876543", items: [{qty:1, name:"Butter Chicken", price:1400},{qty:2, name:"Naan", price:100}], total: 1600, type: "pickup", address: "", notes: "", status: "preparing", createdAt: new Date(Date.now()-1800000).toISOString() },
+      { id: 1706000003, name: "Usman Ali", phone: "+92 333 5555555", items: [{qty:1, name:"Biryani (Full)", price:2500}], total: 2500, type: "dine-in", address: "", notes: "Table for 3", status: "completed", createdAt: new Date(Date.now()-7200000).toISOString() }
+    ];
+  }
+  function getDemoReservations() {
+    return [
+      { id: 1706100001, name: "Fatima Zahra", phone: "+92 300 1111111", date: "2024-02-15", time: "19:30", guests: "4", occasion: "anniversary", notes: "Window table preferred", status: "confirmed", createdAt: new Date().toISOString() },
+      { id: 1706100002, name: "Bilal Ahmed", phone: "+92 321 2222222", date: "2024-02-16", time: "20:00", guests: "2", occasion: "birthday", notes: "Please arrange a cake", status: "pending", createdAt: new Date(Date.now()-3600000).toISOString() },
+      { id: 1706100003, name: "Ayesha Siddiqui", phone: "+92 333 3333333", date: "2024-02-14", time: "13:00", guests: "6", occasion: "business", notes: "", status: "completed", createdAt: new Date(Date.now()-86400000).toISOString() }
+    ];
+  }
+
+  // Close modal on backdrop click
+  document.getElementById('detail-modal').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+  });
+
+  // Focus password input on load
+  document.getElementById('login-input').focus();
+</script>
+</body>
+</html>
