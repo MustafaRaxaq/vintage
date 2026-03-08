@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <h1 id="hero-title"></h1>
+</body>
+<script>
+    // ─── STATE ────────────────────────────────────────────────────────────────
+  let appData = null;
+  let cart = [];
+  let selectedRating = 0;
+  let activeCategory = 0;
+
+  // ─── INIT ─────────────────────────────────────────────────────────────────
+  async function init() {
+    try {
+      const res = await fetch(`${API}/data`);
+      appData = await res.json();
+    } catch {
+      // Use fallback data if backend not running
+      appData = getFallbackData();
+    }
+    renderAll();
+    setTimeout(() => {
+      document.getElementById('loader').classList.add('hidden');
+    }, 1000);
+  }
+
+  function renderAll() {
+    applyBusinessInfo();
+    renderMenu();
+    renderGallery();
+    renderReviews();
+  }
+
+    function applyBusinessInfo() {
+    const order = appData.orders;
+    setText('hero-title', order.id);
+    setText('hero-tagline', order.tagline);
+    setText('about-desc', order.description);
+    setText('info-address', order.address);
+    setText('info-phone', order.phone);
+    setText('info-hours', order.hours);
+    setText('info-email', order.email);
+    setText('footer-logo', `${order.logo} ${order.name}`);
+    setText('footer-desc', order.description);
+    setText('footer-address', order.address);
+    setText('footer-phone', order.phone);
+    setText('footer-hours', order.hours);
+    setText('footer-name', order.name);
+  }
+</script>
+</html>
